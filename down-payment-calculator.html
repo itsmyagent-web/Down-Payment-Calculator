@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Down Payment Calculator - Henry</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .calculator-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .contact-info {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .calculator-body {
+            padding: 40px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+            background: white;
+            cursor: pointer;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .down-payment-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .down-payment-btn {
+            padding: 12px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .down-payment-btn:hover {
+            background: #f0f4ff;
+        }
+
+        .down-payment-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .results-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .main-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .main-result h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .main-result .amount {
+            font-size: 42px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .main-result .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .breakdown {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .breakdown h3 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 18px;
+            padding-top: 15px;
+            border-top: 2px solid #333;
+        }
+
+        .breakdown-item span:first-child {
+            color: #666;
+        }
+
+        .breakdown-item span:last-child {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .loan-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .detail-card .label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .detail-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .detail-card .subtext {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .insight-box {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .insight-box h3 {
+            font-size: 18px;
+            color: #2d3436;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .insight-box h3::before {
+            content: "💡";
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .insight-box p {
+            color: #2d3436;
+            line-height: 1.6;
+        }
+
+        .comparison-section {
+            margin-top: 30px;
+        }
+
+        .comparison-section h3 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .comparison-section h3::before {
+            content: "💡";
+            margin-right: 10px;
+        }
+
+        .comparison-table {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .highlight-column {
+            background: #e8f4f8 !important;
+            font-weight: bold;
+        }
+
+        .cta-section {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            color: white;
+        }
+
+        .cta-section h3 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .cta-section p {
+            font-size: 18px;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cta-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .cta-btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .cta-btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        @media (max-width: 768px) {
+            .calculator-body {
+                padding: 20px;
+            }
+
+            .down-payment-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .main-result .amount {
+                font-size: 32px;
+            }
+
+            .loan-details {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="header">
+            <h1>📊 Down Payment Calculator</h1>
+            <p>See exactly how your down payment affects your monthly costs</p>
+            <div class="contact-info">
+                By Henry | 📱 708-540-2969
+            </div>
+        </div>
+
+        <div class="calculator-body">
+            <!-- Input Section -->
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="homePrice">🏠 Home Purchase Price</label>
+                    <input type="number" id="homePrice" value="300000" min="0" step="1000">
+                </div>
+
+                <div class="input-group">
+                    <label for="loanType">🏦 Loan Type</label>
+                    <select id="loanType">
+                        <option value="conventional">Conventional</option>
+                        <option value="fha">FHA</option>
+                        <option value="va">VA</option>
+                        <option value="usda">USDA</option>
+                        <option value="jumbo">Jumbo</option>
+                        <option value="investment">Investment/Non-QM</option>
+                        <option value="hardmoney">Hard Money</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>💵 Down Payment Percentage</label>
+                    <div class="down-payment-buttons">
+                        <button class="down-payment-btn" data-percent="0">0%</button>
+                        <button class="down-payment-btn" data-percent="3.5">3.5%</button>
+                        <button class="down-payment-btn" data-percent="5">5%</button>
+                        <button class="down-payment-btn active" data-percent="10">10%</button>
+                        <button class="down-payment-btn" data-percent="15">15%</button>
+                        <button class="down-payment-btn" data-percent="20">20%</button>
+                        <button class="down-payment-btn" data-percent="25">25%</button>
+                        <button class="down-payment-btn" data-percent="30">30%</button>
+                    </div>
+                    <input type="number" id="downPaymentPercent" value="10" min="0" max="100" step="0.5" style="margin-top: 15px;" placeholder="Or enter custom %">
+                </div>
+
+                <div class="input-group">
+                    <label for="interestRate">💳 Interest Rate (%) <span style="font-size: 12px; color: #999;">(Auto-updates by loan type)</span></label>
+                    <input type="number" id="interestRate" value="6.75" min="0" max="20" step="0.125">
+                </div>
+
+                <div class="input-group">
+                    <label for="zipCode">📍 Property Zip Code (Optional)</label>
+                    <input type="text" id="zipCode" placeholder="60629" maxlength="5">
+                </div>
+
+                <div class="input-group">
+                    <label for="propertyTax">🏛️ Annual Property Tax Rate (%)</label>
+                    <input type="number" id="propertyTax" value="1.25" min="0" max="10" step="0.1">
+                </div>
+
+                <div class="input-group">
+                    <label for="insurance">🏠 Monthly Home Insurance ($)</label>
+                    <input type="number" id="insurance" value="150" min="0" step="10">
+                </div>
+
+                <div class="input-group">
+                    <label for="hoa">🏘️ Monthly HOA Fees (Optional) ($)</label>
+                    <input type="number" id="hoa" value="0" min="0" step="10">
+                </div>
+
+                <div class="input-group">
+                    <label for="closingCostPercent">📄 Closing Costs (%)</label>
+                    <input type="number" id="closingCostPercent" value="3" min="0" max="10" step="0.5">
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section" id="results">
+                <!-- Main Result -->
+                <div class="main-result">
+                    <h2>Total Monthly Cost</h2>
+                    <div class="amount" id="totalMonthly">$2,096</div>
+                    <div class="subtitle">Including taxes & insurance</div>
+                </div>
+
+                <!-- Loan Type Info -->
+                <div class="breakdown" id="loanTypeInfo" style="background: #e8f4f8; border-left: 4px solid #667eea;">
+                    <h3>🏦 Loan Type: <span id="loanTypeName">Conventional</span></h3>
+                    <div style="color: #666; line-height: 1.6; margin-top: 10px;" id="loanTypeDescription">
+                        Standard home loan with competitive rates. Requires 3-20% down payment. PMI required if less than 20% down.
+                    </div>
+                </div>
+
+                <!-- Monthly Breakdown -->
+                <div class="breakdown">
+                    <h3>💳 Monthly Payment Breakdown</h3>
+                    <div class="breakdown-item">
+                        <span>Principal & Interest</span>
+                        <span id="piPayment">$1,796</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Property Tax</span>
+                        <span id="taxPayment">$312</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Home Insurance</span>
+                        <span id="insurancePayment">$150</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>PMI</span>
+                        <span id="pmiPayment">$158</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>HOA</span>
+                        <span id="hoaPayment">$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Total Monthly Payment</span>
+                        <span id="totalPayment">$2,416</span>
+                    </div>
+                </div>
+
+                <!-- Loan Details Grid -->
+                <div class="loan-details">
+                    <div class="detail-card">
+                        <div class="label">Down Payment</div>
+                        <div class="value" id="downPaymentAmount">$30,000</div>
+                        <div class="subtext" id="downPaymentPercDisplay">10% of home price</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="label">Loan Amount</div>
+                        <div class="value" id="loanAmount">$270,000</div>
+                        <div class="subtext">Amount to finance</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="label">Total Interest</div>
+                        <div class="value" id="totalInterest">$376,674</div>
+                        <div class="subtext">Over 30 years</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="label">Equity After 5 Years</div>
+                        <div class="value" id="equity5Years">$45,845</div>
+                        <div class="subtext">Principal paid down</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="label">Cash Needed at Closing</div>
+                        <div class="value" id="cashNeeded">$39,000</div>
+                        <div class="subtext">Down + closing costs</div>
+                    </div>
+                </div>
+
+                <!-- Smart Insight -->
+                <div class="insight-box">
+                    <h3 id="insightTitle">Balanced Approach</h3>
+                    <p id="insightText">A 10% down payment strikes a good balance between preserving cash and reducing your loan amount. You're building equity faster than minimum down payment options while keeping significant reserves. This is often the sweet spot for many buyers.</p>
+                </div>
+            </div>
+
+            <!-- Comparison Section -->
+            <div class="comparison-section">
+                <h3>Compare Popular Down Payment Options</h3>
+                <div class="comparison-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>3.5% Down<br>FHA</th>
+                                <th>5% Down<br>Minimum</th>
+                                <th class="highlight-column">10% Down<br>Popular</th>
+                                <th>20% Down<br>No PMI</th>
+                                <th>25% Down<br>Investor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CTA Section -->
+            <div class="cta-section">
+                <h3>Ready to Get Pre-Qualified?</h3>
+                <p>Let's discuss your best financing options and get you approved fast!</p>
+                <div class="cta-buttons">
+                    <a href="tel:7085402969" class="cta-btn cta-btn-primary">📞 Call Henry: 708-540-2969</a>
+                    <a href="sms:7085402969" class="cta-btn cta-btn-secondary">💬 Text Me Your Results</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get all DOM elements
+        const homePriceInput = document.getElementById('homePrice');
+        const loanTypeSelect = document.getElementById('loanType');
+        const downPaymentPercentInput = document.getElementById('downPaymentPercent');
+        const interestRateInput = document.getElementById('interestRate');
+        const zipCodeInput = document.getElementById('zipCode');
+        const propertyTaxInput = document.getElementById('propertyTax');
+        const insuranceInput = document.getElementById('insurance');
+        const hoaInput = document.getElementById('hoa');
+        const closingCostPercentInput = document.getElementById('closingCostPercent');
+        const downPaymentButtons = document.querySelectorAll('.down-payment-btn');
+
+        // Loan type information
+        const loanTypeData = {
+            conventional: {
+                name: 'Conventional',
+                rate: 6.75,
+                minDown: 3,
+                description: 'Standard home loan with competitive rates. Requires 3-20% down payment. PMI required if less than 20% down.',
+                pmiRate: 0.007
+            },
+            fha: {
+                name: 'FHA',
+                rate: 6.50,
+                minDown: 3.5,
+                description: 'Government-backed loan ideal for first-time buyers. Requires 3.5% down. MIP (mortgage insurance) required for life of loan if less than 10% down.',
+                pmiRate: 0.0085
+            },
+            va: {
+                name: 'VA',
+                rate: 6.25,
+                minDown: 0,
+                description: 'Available to eligible veterans and service members. No down payment required. No PMI. Funding fee applies (can be financed).',
+                pmiRate: 0
+            },
+            usda: {
+                name: 'USDA',
+                rate: 6.50,
+                minDown: 0,
+                description: 'Zero down payment loan for eligible rural properties. Income limits apply. Upfront and annual guarantee fees required.',
+                pmiRate: 0.0035
+            },
+            jumbo: {
+                name: 'Jumbo',
+                rate: 7.25,
+                minDown: 10,
+                description: 'For loan amounts exceeding conforming limits ($766,550 in most areas). Requires larger down payment and excellent credit. No PMI typically.',
+                pmiRate: 0
+            },
+            investment: {
+                name: 'Investment/Non-QM',
+                rate: 7.75,
+                minDown: 25,
+                description: 'For investment properties or non-traditional income. Requires 25% down minimum. Higher rates but more flexible qualification.',
+                pmiRate: 0
+            },
+            hardmoney: {
+                name: 'Hard Money',
+                rate: 10.00,
+                minDown: 30,
+                description: 'Short-term financing for fix-and-flip projects. Fast closing (5-7 days). Higher rates and fees. Interest-only payments available.',
+                pmiRate: 0
+            }
+        };
+
+        // Insight messages by down payment percentage
+        const insights = {
+            0: {
+                title: "No Down Payment",
+                text: "VA and USDA loans allow 0% down for eligible buyers. While this maximizes your cash reserves, you'll have a higher loan amount and monthly payment. Perfect if you qualify and want to preserve capital."
+            },
+            3.5: {
+                title: "FHA Minimum Down",
+                text: "Minimal upfront cost makes homeownership accessible. Higher monthly payments and MIP for life of loan if under 10% down. Great for first-time buyers with limited savings."
+            },
+            5: {
+                title: "Conventional Minimum",
+                text: "Low entry point with better rates than FHA. PMI can be removed once you reach 20% equity. Popular choice for move-up buyers."
+            },
+            10: {
+                title: "Balanced Approach",
+                text: "A 10% down payment strikes a good balance between preserving cash and reducing your loan amount. You're building equity faster than minimum down payment options while keeping significant reserves. This is often the sweet spot for many buyers."
+            },
+            15: {
+                title: "Strong Position",
+                text: "You're showing strong financial stability with 15% down. Lower PMI rates and better loan terms. Building equity quickly while maintaining liquidity."
+            },
+            20: {
+                title: "No PMI - Maximum Savings",
+                text: "Eliminate PMI and reduce monthly payment significantly. Lower interest rate qualifications. Ideal if you have substantial savings and want the best rates."
+            },
+            25: {
+                title: "Investment Standard",
+                text: "Investment property standard. Best rates, no PMI, strong cash flow potential. Required for most rental properties and shows excellent financial position."
+            },
+            30: {
+                title: "Maximum Equity Position",
+                text: "Exceptional down payment showing strong financial capability. Lowest possible monthly payment and interest costs. Best possible loan terms and rates."
+            }
+        };
+
+        // Zip code to property tax rate mapping (Chicago area examples)
+        const taxRatesByZip = {
+            '60601': 2.3, '60602': 2.3, '60603': 2.3, '60604': 2.3, '60605': 2.1,
+            '60606': 2.3, '60607': 2.1, '60608': 2.0, '60609': 1.9, '60610': 2.2,
+            '60611': 2.3, '60612': 2.0, '60613': 2.1, '60614': 2.1, '60615': 1.9,
+            '60616': 2.0, '60617': 1.8, '60618': 2.0, '60619': 1.8, '60620': 1.7,
+            '60621': 1.8, '60622': 2.1, '60623': 1.9, '60624': 1.9, '60625': 2.0,
+            '60626': 2.1, '60628': 1.7, '60629': 1.8, '60630': 1.9, '60631': 1.9,
+            '60632': 1.8, '60633': 1.8, '60634': 1.9, '60636': 1.8, '60637': 1.9,
+            '60638': 1.8, '60639': 1.9, '60640': 2.0, '60641': 2.0, '60642': 2.1,
+            '60643': 1.8, '60644': 1.9, '60645': 2.0, '60646': 1.9, '60647': 2.0,
+            '60649': 1.8, '60651': 1.9, '60652': 1.8, '60653': 1.9, '60654': 2.3,
+            '60655': 1.8, '60656': 1.9, '60657': 2.1, '60659': 2.0, '60660': 2.1,
+            '60661': 2.3, '60666': 2.3, '60707': 1.6, // Default suburbs
+        };
+
+        // Loan type change handler
+        loanTypeSelect.addEventListener('change', function() {
+            const loanType = loanTypeData[this.value];
+            interestRateInput.value = loanType.rate;
+            
+            // Update minimum down payment buttons
+            const minDown = loanType.minDown;
+            downPaymentButtons.forEach(btn => {
+                const percent = parseFloat(btn.dataset.percent);
+                if (percent < minDown && percent !== 0) {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.3';
+                    btn.style.cursor = 'not-allowed';
+                } else {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'pointer';
+                }
+            });
+
+            // Auto-adjust down payment if below minimum
+            const currentDown = parseFloat(downPaymentPercentInput.value);
+            if (currentDown < minDown && currentDown !== 0) {
+                downPaymentPercentInput.value = minDown;
+                downPaymentButtons.forEach(b => b.classList.remove('active'));
+            }
+
+            calculate();
+        });
+
+        // Zip code change handler
+        zipCodeInput.addEventListener('input', function() {
+            const zip = this.value;
+            if (taxRatesByZip[zip]) {
+                propertyTaxInput.value = taxRatesByZip[zip];
+                calculate();
+            }
+        });
+
+        // Button click handlers
+        downPaymentButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (this.disabled) return;
+                downPaymentButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                downPaymentPercentInput.value = this.dataset.percent;
+                calculate();
+            });
+        });
+
+        // Input change handlers
+        homePriceInput.addEventListener('input', calculate);
+        downPaymentPercentInput.addEventListener('input', function() {
+            downPaymentButtons.forEach(b => b.classList.remove('active'));
+            calculate();
+        });
+        interestRateInput.addEventListener('input', calculate);
+        propertyTaxInput.addEventListener('input', calculate);
+        insuranceInput.addEventListener('input', calculate);
+        hoaInput.addEventListener('input', calculate);
+        closingCostPercentInput.addEventListener('input', calculate);
+
+        // Main calculation function
+        function calculate() {
+            const homePrice = parseFloat(homePriceInput.value) || 0;
+            const downPaymentPercent = parseFloat(downPaymentPercentInput.value) || 0;
+            const interestRate = parseFloat(interestRateInput.value) || 0;
+            const propertyTaxRate = parseFloat(propertyTaxInput.value) || 0;
+            const insurance = parseFloat(insuranceInput.value) || 0;
+            const hoa = parseFloat(hoaInput.value) || 0;
+            const closingCostPercent = parseFloat(closingCostPercentInput.value) || 3;
+            const loanType = loanTypeData[loanTypeSelect.value];
+
+            // Calculate down payment and loan amount
+            const downPayment = homePrice * (downPaymentPercent / 100);
+            const loanAmount = homePrice - downPayment;
+
+            // Calculate monthly interest rate
+            const monthlyRate = interestRate / 100 / 12;
+
+            // Calculate principal & interest using mortgage formula
+            const n = 360; // 30 years * 12 months
+            let piPayment = 0;
+            if (monthlyRate > 0) {
+                piPayment = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, n)) / (Math.pow(1 + monthlyRate, n) - 1);
+            } else {
+                piPayment = loanAmount / n;
+            }
+
+            // Calculate monthly property tax
+            const monthlyPropertyTax = (homePrice * (propertyTaxRate / 100)) / 12;
+
+            // Calculate PMI/MIP (based on loan type and down payment)
+            let pmi = 0;
+            if (downPaymentPercent < 20 && loanType.pmiRate > 0) {
+                pmi = (loanAmount * loanType.pmiRate) / 12;
+            }
+
+            // Total monthly payment
+            const totalMonthly = piPayment + monthlyPropertyTax + insurance + pmi + hoa;
+
+            // Calculate total interest over 30 years
+            const totalPaid = piPayment * 360;
+            const totalInterest = totalPaid - loanAmount;
+
+            // Calculate equity after 5 years (approximate)
+            let remainingBalance = loanAmount;
+            for (let i = 0; i < 60; i++) {
+                const interestPayment = remainingBalance * monthlyRate;
+                const principalPayment = piPayment - interestPayment;
+                remainingBalance -= principalPayment;
+            }
+            const equity5Years = loanAmount - remainingBalance;
+
+            // Calculate closing costs
+            const closingCosts = homePrice * (closingCostPercent / 100);
+            const cashNeeded = downPayment + closingCosts;
+
+            // Update display
+            document.getElementById('totalMonthly').textContent = formatCurrency(totalMonthly);
+            document.getElementById('piPayment').textContent = formatCurrency(piPayment);
+            document.getElementById('taxPayment').textContent = formatCurrency(monthlyPropertyTax);
+            document.getElementById('insurancePayment').textContent = formatCurrency(insurance);
+            document.getElementById('pmiPayment').textContent = formatCurrency(pmi);
+            document.getElementById('hoaPayment').textContent = formatCurrency(hoa);
+            document.getElementById('totalPayment').textContent = formatCurrency(totalMonthly);
+            document.getElementById('downPaymentAmount').textContent = formatCurrency(downPayment);
+            document.getElementById('downPaymentPercDisplay').textContent = downPaymentPercent + '% of home price';
+            document.getElementById('loanAmount').textContent = formatCurrency(loanAmount);
+            document.getElementById('totalInterest').textContent = formatCurrency(totalInterest);
+            document.getElementById('equity5Years').textContent = formatCurrency(equity5Years);
+            document.getElementById('cashNeeded').textContent = formatCurrency(cashNeeded);
+
+            // Update loan type info
+            document.getElementById('loanTypeName').textContent = loanType.name;
+            document.getElementById('loanTypeDescription').textContent = loanType.description;
+
+            // Update insight
+            updateInsight(downPaymentPercent);
+
+            // Update comparison table
+            updateComparisonTable(homePrice, interestRate, propertyTaxRate, insurance, hoa, downPaymentPercent);
+        }
+
+        // Update insight based on down payment percentage
+        function updateInsight(percent) {
+            let insight = insights[10]; // Default to 10%
+            
+            // Find closest match
+            const percentages = [0, 3.5, 5, 10, 15, 20, 25, 30];
+            let closest = percentages[0];
+            let minDiff = Math.abs(percent - closest);
+            
+            for (let p of percentages) {
+                const diff = Math.abs(percent - p);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    closest = p;
+                }
+            }
+            
+            insight = insights[closest];
+            document.getElementById('insightTitle').textContent = insight.title;
+            document.getElementById('insightText').textContent = insight.text;
+        }
+
+        // Update comparison table
+        function updateComparisonTable(homePrice, interestRate, propertyTaxRate, insurance, hoa, currentPercent) {
+            const percentages = [3.5, 5, 10, 20, 25];
+            const tableBody = document.getElementById('comparisonTableBody');
+            
+            const rows = [
+                { label: 'Down Payment', key: 'downPayment' },
+                { label: 'Monthly Payment', key: 'monthly' },
+                { label: 'Loan Amount', key: 'loan' },
+                { label: 'Total Interest', key: 'interest' },
+                { label: 'PMI/Month', key: 'pmi' },
+                { label: 'Best For', key: 'bestFor' }
+            ];
+
+            const bestForText = {
+                3.5: 'First-timers',
+                5: 'Low cash',
+                10: 'Balanced',
+                20: 'No PMI',
+                25: 'Investors'
+            };
+
+            let html = '';
+            
+            rows.forEach(row => {
+                html += '<tr><td><strong>' + row.label + '</strong></td>';
+                
+                percentages.forEach(percent => {
+                    const downPayment = homePrice * (percent / 100);
+                    const loanAmount = homePrice - downPayment;
+                    const monthlyRate = interestRate / 100 / 12;
+                    const n = 360;
+                    
+                    let piPayment = 0;
+                    if (monthlyRate > 0) {
+                        piPayment = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, n)) / (Math.pow(1 + monthlyRate, n) - 1);
+                    } else {
+                        piPayment = loanAmount / n;
+                    }
+                    
+                    const monthlyPropertyTax = (homePrice * (propertyTaxRate / 100)) / 12;
+                    let pmi = 0;
+                    if (percent < 20) {
+                        pmi = (loanAmount * 0.007) / 12;
+                    }
+                    
+                    const totalMonthly = piPayment + monthlyPropertyTax + insurance + pmi + hoa;
+                    const totalPaid = piPayment * 360;
+                    const totalInterest = totalPaid - loanAmount;
+                    
+                    let value = '';
+                    if (row.key === 'downPayment') value = formatCurrency(downPayment);
+                    else if (row.key === 'monthly') value = formatCurrency(totalMonthly);
+                    else if (row.key === 'loan') value = formatCurrency(loanAmount);
+                    else if (row.key === 'interest') value = formatCurrency(totalInterest);
+                    else if (row.key === 'pmi') value = pmi > 0 ? formatCurrency(pmi) : '$0';
+                    else if (row.key === 'bestFor') value = bestForText[percent];
+                    
+                    const highlightClass = (percent === currentPercent) ? 'highlight-column' : '';
+                    html += '<td class="' + highlightClass + '">' + value + '</td>';
+                });
+                
+                html += '</tr>';
+            });
+            
+            tableBody.innerHTML = html;
+        }
+
+        // Format number as currency
+        function formatCurrency(amount) {
+            return '$' + Math.round(amount).toLocaleString('en-US');
+        }
+
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>
